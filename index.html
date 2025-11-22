@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rock That Body Lyric Video (Müzikli)</title>
+    <style>
+        /* GENEL TASARIM VE FONTLAR */
+        body {
+            background-color: #000000; /* Simsiyah */
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            font-family: 'Arial Black', 'Arial', sans-serif;
+        }
+
+        /* Yazıların Görüneceği Alan */
+        #content {
+            text-align: center;
+            width: 90%;
+        }
+
+        /* Başlat Butonu Stili */
+        #start-btn {
+            padding: 20px 50px;
+            font-size: 2rem;
+            font-weight: bold;
+            background-color: #fff;
+            color: #000;
+            border: none;
+            cursor: pointer;
+            border-radius: 10px;
+            text-transform: uppercase;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+        }
+
+        #start-btn:hover {
+            background-color: #39ff14; /* Üzerine gelince neon yeşil */
+            color: #000;
+        }
+
+        /* Şarkı Sözleri Temel Stili */
+        .lyric-text {
+            font-size: 8vw; /* Ekran genişliğine göre büyür */
+            text-transform: uppercase; /* Hepsi BÜYÜK HARF */
+            line-height: 1.1;
+            display: none; /* Başlangıçta gizli */
+            opacity: 0; /* Animasyon başlamadan görünmesin */
+        }
+
+        /* --- ANİMASYONLAR --- */
+
+        /* 1. Kayarak Gelme (Slide Up) Animasyonu */
+        .slide-anim {
+            animation: slideUp 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+        }
+
+        @keyframes slideUp {
+            0% { 
+                transform: translateY(50px); /* Aşağıdan başla */
+                opacity: 0; 
+            }
+            100% { 
+                transform: translateY(0); /* Yerine otur */
+                opacity: 1; 
+            }
+        }
+
+        /* 2. Final Yazısı için Animasyon (Zoom/Büyüme) */
+        .zoom-anim {
+            animation: zoomIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes zoomIn {
+            0% { transform: scale(0); opacity: 0; }
+            80% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Renk Sınıfları */
+        .color-1 { color: #39ff14; } /* Neon Yeşil */
+        .color-2 { color: #ff00ff; } /* Magenta */
+        .color-3 { color: #00ffff; } /* Cyan */
+        .color-4 { color: #ffff00; } /* Sarı */
+        .color-5 { color: #ff4500; } /* Turuncu */
+        .color-6 { color: #ffffff; } /* Beyaz */
+
+    </style>
+</head>
+<body>
+
+    <audio id="muzik" src="sarki.mp3" preload="auto"></audio> 
+
+    <div id="content">
+        <button id="start-btn">BAŞLAT</button>
+        <div id="text-display" class="lyric-text"></div>
+    </div>
+
+    <script>
+        // ŞARKI SÖZLERİ VE SÜRELERİ (Ayarlanan Son Süreler)
+        const sozler = [
+            // Geri Sayım (İlk 3 eleman)
+            { text: "3", sure: 1000, color: "color-6" },
+            { text: "2", sure: 1000, color: "color-6" },
+            { text: "1", sure: 1000, color: "color-6" },
+            
+            // Sözler (Müzik buradan sonra başlıyor)
+            // Pre-Chorus (1. Tekrar) - 3.6 Saniye
+            { text: "I WANNA DA—, I WANNA DANCE IN THE LIGHTS", sure: 3600, color: "color-3" },
+            { text: "I WANNA RO—, I WANNA ROCK YOUR BODY", sure: 3600, color: "color-2" },
+            { text: "I WANNA GO, I WANNA GO FOR A RIDE", sure: 3600, color: "color-4" },
+            { text: "HOP IN THE MUSIC AND ROCK YOUR BODY RIGHT", sure: 3500, color: "color-1" }, 
+
+            // Pre-Chorus (2. Tekrar) - 3.6 Saniye
+            { text: "I WANNA DA—, I WANNA DANCE IN THE LIGHTS", sure: 3600, color: "color-5" },
+            { text: "I WANNA RO—, I WANNA ROCK YOUR BODY", sure: 3600, color: "color-6" },
+            { text: "I WANNA GO, I WANNA GO FOR A RIDE", sure: 3600, color: "color-3" },
+            { text: "HOP IN THE MUSIC AND ROCK YOUR BODY RIGHT", sure: 3500, color: "color-2" },
+
+            // Chorus (Nakarat) - 1.4 Saniye
+            { text: "ROCK THAT BODY", sure: 1400, color: "color-6" },
+            { text: "COME ON, COME ON, ROCK THAT BODY", sure: 2300, color: "color-3" },
+            { text: "ROCK THAT BODY", sure: 1400, color: "color-2" },
+            { text: "COME ON, COME ON, ROCK THAT BODY", sure: 2300, color: "color-4" },
+            { text: "ROCK THAT BODY", sure: 1400, color: "color-5" },
+            { text: "COME ON, COME ON, ROCK THAT BODY", sure: 2300, color: "color-1" },
+            { text: "ROCK THAT BODY", sure: 1400, color: "color-6" },
+            { text: "COME ON, COME ON, ROCK THAT BODY", sure: 2300, color: "color-3" },
+
+            // FİNAL
+            { text: "ONOXSITURKISH", sure: 5000, color: "color-1", final: true }
+        ];
+
+        const displayDiv = document.getElementById("text-display");
+        const btn = document.getElementById("start-btn");
+        const audio = document.getElementById("muzik"); // Ses elementini yakala
+
+        // Başlat butonuna tıklandığında baslat fonksiyonunu çalıştır
+        btn.addEventListener('click', baslat); 
+
+        async function baslat() {
+            btn.style.display = "none"; // Butonu gizle
+            displayDiv.style.display = "block"; // Yazı alanını aç
+            
+            // --- GERİ SAYIM KISMI ---
+            for (let i = 0; i < 3; i++) {
+                const satir = sozler[i];
+                displayDiv.className = "lyric-text " + satir.color;
+                void displayDiv.offsetWidth; 
+                displayDiv.classList.add("slide-anim"); // Geri sayım için de animasyon
+                displayDiv.innerHTML = satir.text;
+                await bekle(satir.sure);
+            }
+            
+            // YENİ EK: Geri sayım bitti, müziği çalmaya başla
+            audio.play(); 
+
+            // --- SÖZLER KISMI ---
+            for (let i = 3; i < sozler.length; i++) {
+                const satir = sozler[i];
+                
+                // 1. Önce sınıfı sıfırla (Animasyonun tekrar çalışması için)
+                displayDiv.className = "lyric-text " + satir.color;
+                
+                // 2. Reflow tetikle 
+                void displayDiv.offsetWidth; 
+
+                // 3. Animasyon Sınıfını Ekle
+                if (satir.final) {
+                    displayDiv.classList.add("zoom-anim");
+                } else {
+                    displayDiv.classList.add("slide-anim");
+                }
+
+                // 4. Metni Yaz
+                displayDiv.innerHTML = satir.text;
+
+                // Belirlenen süre kadar bekle
+                await bekle(satir.sure);
+            }
+        }
+
+        function bekle(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+    </script>
+
+</body>
+</html>
